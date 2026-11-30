@@ -239,6 +239,12 @@ struct AntBmsView: View {
                 .scaleEffect(0.82)
                 .frame(width: 42)
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(themeMgr.isLight
+                        ? Color.black.opacity(0.05)
+                        : Color.white.opacity(0.07))
+            .clipShape(RoundedRectangle(cornerRadius: 8))
 
             if !bms.connected && !bms.discovered.isEmpty {
                 Divider().background(themeMgr.secondary.opacity(0.25))

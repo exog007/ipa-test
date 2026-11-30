@@ -920,6 +920,13 @@ struct SettingsView: View {
         if themeMgr.antPhotoImage == nil { return "未设置" }
         return antBgEnabled ? "已开启" : "已关闭"
     }
+
+    /// 当前安装包版本（设置页显示，方便区分新旧包）
+    private var appVersionText: String {
+        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+        return "\(short) (\(build))"
+    }
     /// OBD 管理器（设置页要显示连接状态和发现的设备）
     @ObservedObject private var obd = ObdManager.shared
 
@@ -1914,10 +1921,16 @@ struct SettingsView: View {
 
                 Section {
                     Toggle("自动连接控制器", isOn: $mgr.autoConnect)
+                    // 和蚂蚁 BMS 页连接卡里那个开关是同一个（读同一份 UserDefaults）
+                    Toggle("BMS 只显示名字带 ANT 的设备",
+                           isOn: Binding(
+                            get: { AntBmsManager.shared.nameFilterEnabled },
+                            set: { AntBmsManager.shared.setNameFilter($0) }
+                           ))
                 } header: {
                     Text("蓝牙")
                 } footer: {
-                    Text("关闭后不会自动搜索控制器，需要手动点「搜索蓝牙」")
+                    Text("自动连接：关闭后不会自动搜索控制器。\nANT 过滤：只作用于蚂蚁 BMS 的搜索列表，打开后列表里只留名字含 ANT 的设备；和 BMS 页里那个开关状态同步。")
                 }
 
 
@@ -1991,6 +2004,8 @@ struct SettingsView: View {
                 }
 
                 Section("说明") {
+                    // 版本号放这儿，方便确认手机上装的是不是新包
+                    Label("版本 \(appVersionText)", systemImage: "info.circle")
                     Label("MOS 温度超过 60°C 亮红三角警告", systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
                     Label("电机温度超过 50°C 亮黄色发动机故障灯", systemImage: "engine.combustion.fill")
